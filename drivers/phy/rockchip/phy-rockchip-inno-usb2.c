@@ -35,6 +35,8 @@ struct usb2phy_reg {
 
 struct rockchip_usb2phy_port_cfg {
 	struct usb2phy_reg	phy_sus;
+	struct usb2phy_reg	utmi_host;
+	struct usb2phy_reg	otg_en;
 };
 
 struct rockchip_usb2phy_cfg {
@@ -102,8 +104,17 @@ static int rockchip_usb2phy_power_on(struct phy *phy)
 
 	property_enable(priv->reg_base, &port_cfg->phy_sus, false);
 
-	/* waiting for the utmi_clk to become stable */
-	usleep_range(1500, 2000);
+	if (!property_enabled(priv->reg_base, &priv->phy_cfg->clkout_ctl)) {
+		property_enable(priv->reg_base, &priv->phy_cfg->clkout_ctl, true);
+		usleep_range(1200, 1300);
+	}
+
+	/* Force host mode on OTG-capable ports wired strictly as USB hosts */
+	property_enable(priv->reg_base, &port_cfg->utmi_host, true);
+	property_enable(priv->reg_base, &port_cfg->otg_en, true);
+
+	/* waiting for the utmi_clk and port debounce to become stable */
+	usleep_range(15000, 20000);
 
 	return 0;
 }
@@ -472,6 +483,8 @@ static const struct rockchip_usb2phy_cfg rk3568_phy_cfgs[] = {
 		.port_cfgs	= {
 			[USB2PHY_PORT_OTG] = {
 				.phy_sus	= { 0x0000, 1, 0, 2, 1 },
+				.utmi_host	= { 0x0000, 11, 4, 0x00, 0xdd },
+				.otg_en		= { 0x000c, 4, 0, 0x00, 0x19 },
 			},
 			[USB2PHY_PORT_HOST] = {
 				.phy_sus	= { 0x0004, 1, 0, 2, 1 },
