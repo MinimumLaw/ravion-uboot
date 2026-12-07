@@ -409,6 +409,38 @@ static int rk_display_init(struct udevice *dev, ulong fbbase, ofnode vp_node)
 			debug("%s: Failed to read timings\n", __func__);
 			return ret;
 		}
+
+		if (timing.hactive.typ > CONFIG_VIDEO_ROCKCHIP_MAX_XRES ||
+		    timing.vactive.typ > CONFIG_VIDEO_ROCKCHIP_MAX_YRES) {
+			debug("%s: Mode %dx%d exceeds max %dx%d, using fallback\n",
+			      __func__, timing.hactive.typ, timing.vactive.typ,
+			      CONFIG_VIDEO_ROCKCHIP_MAX_XRES,
+			      CONFIG_VIDEO_ROCKCHIP_MAX_YRES);
+			if (CONFIG_VIDEO_ROCKCHIP_MAX_XRES >= 1920 &&
+			    CONFIG_VIDEO_ROCKCHIP_MAX_YRES >= 1080) {
+				timing.pixelclock.typ = 148500000;
+				timing.hactive.typ = 1920;
+				timing.hfront_porch.typ = 88;
+				timing.hsync_len.typ = 44;
+				timing.hback_porch.typ = 148;
+				timing.vactive.typ = 1080;
+				timing.vfront_porch.typ = 4;
+				timing.vsync_len.typ = 5;
+				timing.vback_porch.typ = 36;
+			} else {
+				timing.pixelclock.typ = 74250000;
+				timing.hactive.typ = 1280;
+				timing.hfront_porch.typ = 110;
+				timing.hsync_len.typ = 40;
+				timing.hback_porch.typ = 220;
+				timing.vactive.typ = 720;
+				timing.vfront_porch.typ = 5;
+				timing.vsync_len.typ = 5;
+				timing.vback_porch.typ = 20;
+			}
+			timing.flags = DISPLAY_FLAGS_HSYNC_HIGH |
+				       DISPLAY_FLAGS_VSYNC_HIGH;
+		}
 	}
 
 	/* Set clock rate on video port to display timings */

@@ -235,6 +235,7 @@ static const struct video_ops rk3568_vop_ops = {
 };
 
 U_BOOT_DRIVER(rk3568_vop) = {
+	.bind		= rk_vop2_bind,
 	.name	= "rk3568_vop",
 	.id	= UCLASS_VIDEO,
 	.of_match = rk3568_vop_ids,
