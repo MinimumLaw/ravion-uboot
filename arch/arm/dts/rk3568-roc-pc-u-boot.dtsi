@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+
+#include "rk3568-u-boot.dtsi"
+
+/ {
+	aliases {
+		spi0 = &sfc;
+	};
+
+	config {
+		u-boot,spl-payload-offset = <0x60000>;
+	};
+};
+
+&fspi_pins {
+	bootph-all;
+};
+
+&sfc {
+	bootph-pre-ram;
+	u-boot,spl-sfc-no-dma;
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	flash@0 {
+		bootph-pre-ram;
+		compatible = "jedec,spi-nor";
+		reg = <0>;
+		spi-max-frequency = <24000000>;
+		spi-rx-bus-width = <1>;
+		spi-tx-bus-width = <1>;
+	};
+};
+
+&cru {
+	bootph-all;
+};
+
+&pmucru {
+	bootph-all;
+};
+
+&grf {
+	bootph-all;
+};
+
+&pmugrf {
+	bootph-all;
+};
+
+&vop {
+	bootph-all;
+	status = "okay";
+};
+
+&vop_mmu {
+	bootph-all;
+	status = "okay";
+};
+
+&vp0 {
+	bootph-all;
+};
+
+&hdmi {
+	bootph-all;
+	status = "okay";
+};
+
+&hdmi_in {
+	bootph-all;
+};
+
+&vdda0v9_image {
+	regulator-always-on;
+	regulator-boot-on;
+};
+
+&vcca1v8_image {
+	regulator-always-on;
+	regulator-boot-on;
+};
