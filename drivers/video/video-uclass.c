@@ -741,6 +741,34 @@ static int video_post_probe(struct udevice *dev)
 	return 0;
 };
 
+/* Before probe, allocate buffer if drv->bind set plat->size after post_bind */
+static int video_pre_probe(struct udevice *dev)
+{
+	struct video_uc_plat *plat = dev_get_uclass_plat(dev);
+	struct video_uc_priv *uc_priv = uclass_get_priv(dev->uclass);
+	ulong addr;
+	ulong size;
+
+	if (!(gd->flags & GD_FLG_RELOC) || plat->base || !plat->size)
+		return 0;
+
+	if (!uc_priv->video_ptr)
+		uc_priv->video_ptr = gd->video_top;
+
+	addr = uc_priv->video_ptr;
+	size = alloc_fb(dev, &addr);
+	if (addr < gd->video_bottom) {
+		printf("Video device '%s' cannot allocate frame buffer memory - ensure the device is set up before relocation\n",
+		       dev->name);
+		return -ENOSPC;
+	}
+	debug("%s: Claiming %lx bytes at %lx for video device '%s'\n",
+	      __func__, size, addr, dev->name);
+	uc_priv->video_ptr = addr;
+
+	return 0;
+}
+
 /* Post-relocation, allocate memory for the frame buffer */
 static int video_post_bind(struct udevice *dev)
 {
@@ -794,6 +822,7 @@ UCLASS_DRIVER(video) = {
 	.name		= "video",
 	.flags		= DM_UC_FLAG_SEQ_ALIAS,
 	.post_bind	= video_post_bind,
+	.pre_probe	= video_pre_probe,
 	.post_probe	= video_post_probe,
 	.priv_auto	= sizeof(struct video_uc_priv),
 	.per_device_auto	= sizeof(struct video_priv),
