@@ -912,6 +912,12 @@ config UART0_PORT_F
 	  at the same time, the system can be only booted in the FEL mode.
 	  Only enable this if you really know what you are doing.
 
+config UART0_PORT_G
+	bool "UART0 on PG17/PG18 pins"
+	depends on MACH_SUN8I_R528
+	help
+	  Select this to route UART0 TX/RX to PG17/PG18 pins (e.g. Forlinx OK113i-S).
+
 config OLD_SUNXI_KERNEL_COMPAT
 	bool "Enable workarounds for booting old kernels"
 	help
